@@ -37,9 +37,6 @@ struct monad_db_snapshot_loader
 {
     uint64_t block;
     bool page_mode;
-    std::unique_ptr<monad::mpt::StateMachine> machine;
-    std::unique_ptr<monad::mpt::StateMachine>
-        secondary_machine; // used if page_mode is set
     monad::mpt::Db db_;
     std::optional<monad::mpt::Db> secondary_db_; // used if page_mode is set
     monad::mpt::Node::SharedPtr root;
@@ -68,9 +65,8 @@ struct monad_db_snapshot_loader
         size_t const len, unsigned const sq_thread_cpu, bool const page_mode)
         : block{block}
         , page_mode{page_mode}
-        , machine{std::make_unique<monad::OnDiskMachine>()}
-        , secondary_machine{page_mode ? std::make_unique<monad::MonadOnDiskMachine>() : nullptr}
-        , db_{*machine,
+        , db_{page_mode ? std::make_unique<monad::MonadOnDiskMachine>()
+                        : std::make_unique<monad::OnDiskMachine>(),
               monad::mpt::OnDiskDbConfig{
                   .append = true,
                   .compaction = false,
@@ -82,7 +78,7 @@ struct monad_db_snapshot_loader
                           ? std::nullopt
                           : std::make_optional(sq_thread_cpu),
                   .dbname_paths = {dbname_paths, dbname_paths + len}}}
-        , secondary_db_{page_mode ? db_.open_secondary_timeline(*secondary_machine) : std::nullopt}
+        , secondary_db_{page_mode ? db_.open_secondary_timeline(std::make_unique<monad::MonadOnDiskMachine>()) : std::nullopt}
         , bytes_read{0}
     {
     }
