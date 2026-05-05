@@ -109,7 +109,11 @@ protected:
 
             MONAD_ASSERT(bs.can_merge(state));
             bs.merge(state);
-            auto [state_deltas, code] = std::move(bs).release();
+            auto
+                [state_deltas,
+                 code,
+                 _read_codes,
+                 _self_destruct_storage_reads] = std::move(bs).release();
             test::commit_simple(
                 tdb,
                 std::move(state_deltas),

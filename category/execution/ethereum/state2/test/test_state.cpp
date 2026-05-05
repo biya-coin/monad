@@ -591,7 +591,11 @@ TYPED_TEST(InMemoryStateTraitsTest, selfdestruct_merge_commit_incarnation)
         bs.merge(s2);
     }
     {
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -646,7 +650,11 @@ TYPED_TEST(
         bs.merge(s2);
     }
     {
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -706,7 +714,11 @@ TYPED_TEST(
         bs.merge(s2);
     }
     {
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1271,7 +1283,11 @@ TEST_F(InMemoryStateTest, commit_storage_and_account_together_regression)
     as.set_storage(a, key1, value1);
 
     bs.merge(as);
-    auto [released_state, released_code] = std::move(bs).release();
+    auto
+        [released_state,
+         released_code,
+         _released_read_codes,
+         _released_self_destruct_storage_reads] = std::move(bs).release();
     commit_simple(
         this->tdb,
         std::move(released_state),
@@ -1302,7 +1318,11 @@ TEST_F(InMemoryStateTest, set_and_then_clear_storage_in_same_commit)
     EXPECT_EQ(as.set_storage(a, key1, value1), EVMC_STORAGE_ADDED);
     EXPECT_EQ(as.set_storage(a, key1, null), EVMC_STORAGE_ADDED_DELETED);
     bs.merge(as);
-    auto [released_state, released_code] = std::move(bs).release();
+    auto
+        [released_state,
+         released_code,
+         _released_read_codes,
+         _released_self_destruct_storage_reads] = std::move(bs).release();
     commit_simple(
         this->tdb,
         std::move(released_state),
@@ -1361,7 +1381,11 @@ TYPED_TEST(InMemoryStateTraitsTest, commit_twice)
             as.set_storage(b, key2, value2), EVMC_STORAGE_DELETED_RESTORED);
         EXPECT_TRUE(bs.can_merge(as));
         bs.merge(as);
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1388,7 +1412,11 @@ TYPED_TEST(InMemoryStateTraitsTest, commit_twice)
         cs.destruct_suicides<typename TestFixture::Trait>();
         EXPECT_TRUE(bs.can_merge(cs));
         bs.merge(cs);
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1469,7 +1497,11 @@ TEST_F(OnDiskStateTest, commit_multiple_proposals)
         EXPECT_TRUE(bs.can_merge(as));
         bs.merge(as);
         // Commit block 11 round 8 on top of block 10 round 5
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1497,7 +1529,11 @@ TEST_F(OnDiskStateTest, commit_multiple_proposals)
         EXPECT_TRUE(bs.can_merge(as));
         bs.merge(as);
         // Commit block 11 round 6 on top of block 10 round 5
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1527,7 +1563,11 @@ TEST_F(OnDiskStateTest, commit_multiple_proposals)
         EXPECT_TRUE(bs.can_merge(as));
         bs.merge(as);
         // Commit block 11 round 7 on top of block 10 round 5
-        auto [released_state, released_code] = std::move(bs).release();
+        auto
+            [released_state,
+             released_code,
+             _released_read_codes,
+             _released_self_destruct_storage_reads] = std::move(bs).release();
         commit_simple(
             this->tdb,
             std::move(released_state),
@@ -1572,7 +1612,11 @@ TEST_F(OnDiskStateTestCached, proposal_basics)
     db.set_block_and_prefix(10, bytes32_t{10});
     BlockState bs1(db, this->vm);
     EXPECT_EQ(bs1.read_account(a).value().balance, 30'000);
-    auto [released_state1, released_code1] = std::move(bs1).release();
+    auto
+        [released_state1,
+         released_code1,
+         _released_read_codes1,
+         _released_self_destruct_storage_reads1] = std::move(bs1).release();
     commit_simple(
         db,
         std::move(released_state1),
@@ -1589,7 +1633,11 @@ TEST_F(OnDiskStateTestCached, proposal_basics)
     EXPECT_TRUE(bs2.can_merge(as));
     bs2.merge(as);
     EXPECT_EQ(db.read_account(a).value().balance, 30'000);
-    auto [released_state2, released_code2] = std::move(bs2).release();
+    auto
+        [released_state2,
+         released_code2,
+         _released_read_codes2,
+         _released_self_destruct_storage_reads2] = std::move(bs2).release();
     commit_simple(
         db,
         std::move(released_state2),
@@ -1666,7 +1714,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_111.can_merge(as));
         bs_111.merge(as);
     }
-    auto [released_state_111, released_code_111] = std::move(bs_111).release();
+    auto
+        [released_state_111,
+         released_code_111,
+         _released_read_codes_111,
+         _released_released_self_destruct_storage_reads_111] =
+            std::move(bs_111).release();
     commit_simple(
         db,
         std::move(released_state_111),
@@ -1697,7 +1750,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_121.can_merge(as));
         bs_121.merge(as);
     }
-    auto [released_state_121, released_code_121] = std::move(bs_121).release();
+    auto
+        [released_state_121,
+         released_code_121,
+         _released_read_codes_121,
+         _released_released_self_destruct_storage_reads_121] =
+            std::move(bs_121).release();
     commit_simple(
         db,
         std::move(released_state_121),
@@ -1728,7 +1786,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_112.can_merge(as));
         bs_112.merge(as);
     }
-    auto [released_state_112, released_code_112] = std::move(bs_112).release();
+    auto
+        [released_state_112,
+         released_code_112,
+         _released_read_codes_112,
+         _released_released_self_destruct_storage_reads_112] =
+            std::move(bs_112).release();
     commit_simple(
         db,
         std::move(released_state_112),
@@ -1747,7 +1810,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_122.can_merge(as));
         bs_122.merge(as);
     }
-    auto [released_state_122, released_code_122] = std::move(bs_122).release();
+    auto
+        [released_state_122,
+         released_code_122,
+         _released_read_codes_122,
+         _released_released_self_destruct_storage_reads_122] =
+            std::move(bs_122).release();
     commit_simple(
         db,
         std::move(released_state_122),
@@ -1769,7 +1837,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_131.can_merge(as));
         bs_131.merge(as);
     }
-    auto [released_state_131, released_code_131] = std::move(bs_131).release();
+    auto
+        [released_state_131,
+         released_code_131,
+         _released_read_codes_131,
+         _released_released_self_destruct_storage_reads_131] =
+            std::move(bs_131).release();
     commit_simple(
         db,
         std::move(released_state_131),
@@ -1789,7 +1862,12 @@ TEST_F(OnDiskStateTestCached, undecided_proposals)
         EXPECT_TRUE(bs_132.can_merge(as));
         bs_132.merge(as);
     }
-    auto [released_state_132, released_code_132] = std::move(bs_132).release();
+    auto
+        [released_state_132,
+         released_code_132,
+         _released_read_codes_132,
+         _released_released_self_destruct_storage_reads_132] =
+            std::move(bs_132).release();
     commit_simple(
         db,
         std::move(released_state_132),
@@ -2078,7 +2156,12 @@ namespace
             bs1.merge(st1);
             bs2.merge(st2);
             {
-                auto [state1, code1] = std::move(bs1).release();
+                auto
+                    [state1,
+                     code1,
+                     _released_read_codes1,
+                     _released_self_destruct_storage_reads1] =
+                        std::move(bs1).release();
                 commit_simple(
                     db1_,
                     std::move(state1),
@@ -2087,7 +2170,12 @@ namespace
                     BlockHeader{.number = block});
             }
             {
-                auto [state2, code2] = std::move(bs2).release();
+                auto
+                    [state2,
+                     code2,
+                     _released_read_codes2,
+                     _released_self_destruct_storage_reads2] =
+                        std::move(bs2).release();
                 commit_simple(
                     db2_,
                     std::move(state2),
