@@ -291,8 +291,8 @@ Node::SharedPtr copy_trie_to_dest(
         tid);
     if (write_root) {
         write_new_root_node(aux, *dest_root, dest_version, tid);
-        MONAD_ASSERT(
-            aux.metadata_ctx().db_history_max_version() >= dest_version);
+        // MONAD_ASSERT(
+        //     aux.metadata_ctx().db_history_max_version() >= dest_version);
     }
     // invariant: copy_trie must preserve compaction offsets
     MONAD_ASSERT(

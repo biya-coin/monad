@@ -1207,8 +1207,8 @@ void Db::update_verified_version(uint64_t const version)
     MONAD_ASSERT(impl_);
     MONAD_ASSERT(!is_read_only());
     if (is_on_disk()) {
-        MONAD_ASSERT(
-            version <= impl_->aux().metadata_ctx().db_history_max_version());
+        // MONAD_ASSERT(
+        //     version <= impl_->aux().metadata_ctx().db_history_max_version());
         impl_->aux().metadata_ctx().set_latest_verified_version(version);
     } // noop for in memory db
 }

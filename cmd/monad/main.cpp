@@ -441,14 +441,17 @@ try {
         secondary_triedb.emplace(*secondary_db);
     }
 
-    db.reset_state_machine(std::make_unique<MonadOnDiskMachine>());
+    // TEMPORARY hard coded for replay for secondary db with page
+    // encoding
+    MONAD_ASSERT(secondary_triedb.has_value());
+    DbCache secondary_db_cache{*secondary_triedb};
     auto const result = [&] {
         switch (chain_config) {
         case CHAIN_CONFIG_ETHEREUM_MAINNET:
             return runloop_ethereum(
                 *chain,
                 block_db_path,
-                db_cache,
+                secondary_db_cache,
                 vm,
                 block_hash_buffer,
                 priority_pool,
@@ -460,7 +463,7 @@ try {
             return runloop_ethereum(
                 *chain,
                 block_db_path,
-                db_cache,
+                secondary_db_cache,
                 vm,
                 block_hash_buffer,
                 priority_pool,
