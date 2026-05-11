@@ -24,7 +24,6 @@
     #error This file should only be included directly by event_recorder.h
 #endif
 
-#include <stdbit.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -35,6 +34,7 @@
 #include <category/core/event/event_ring.h>
 #include <category/core/likely.h>
 #include <category/core/mem/align.h>
+#include <category/core/compat.h>
 
 #ifdef __cplusplus
 extern "C"

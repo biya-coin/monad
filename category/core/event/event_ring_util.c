@@ -38,6 +38,7 @@
 #endif
 
 #include <category/core/event/event_ring.h>
+#include <category/core/compat.h>
 #include <category/core/event/event_ring_util.h>
 #include <category/core/format_err.h>
 #include <category/core/path_util.h>
@@ -342,7 +343,7 @@ int monad_event_open_hugetlbfs_dir_fd(
         monad_hugetlbfs_open_dir_fd(&params, dirfd, pathbuf, pathbuf_size);
     if (rc != 0) {
         // Copy the error message directly, since we added nothing interesting
-        strlcpy(
+        monad_strlcpy(
             _g_monad_event_ring_error_buf,
             monad_hugetlbfs_get_last_error(),
             sizeof _g_monad_event_ring_error_buf);
@@ -367,7 +368,7 @@ int monad_event_resolve_ring_file(
     if (strchr(file, '/') != nullptr) {
         // The event ring file contains a '/' character; this is resolved
         // relative to the current working directory
-        if (strlcpy(pathbuf, file, pathbuf_size) >= pathbuf_size) {
+        if (monad_strlcpy(pathbuf, file, pathbuf_size) >= pathbuf_size) {
             return FORMAT_ERRC(
                 ENAMETOOLONG,
                 "file %s overflows %zu size pathbuf",

@@ -14,6 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <category/core/assert.h>
+#include <category/core/compat.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,7 +63,7 @@ void monad_assertion_failed(
         written = (ssize_t)sizeof(buffer) - 1;
     }
     if (msg != nullptr) {
-        written += (ssize_t)strlcpy(
+        written += (ssize_t)monad_strlcpy(
             buffer + written, msg, sizeof(buffer) - (size_t)written);
         if ((size_t)written >= sizeof(buffer)) {
             written = (int)(sizeof(buffer) - 1);

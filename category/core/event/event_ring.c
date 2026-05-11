@@ -14,7 +14,6 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <errno.h>
-#include <stdbit.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -29,6 +28,7 @@
 #include <category/core/event/event_recorder.h>
 #include <category/core/event/event_ring.h>
 #include <category/core/format_err.h>
+#include <category/core/compat.h>
 #include <category/core/srcloc.h>
 
 thread_local char _g_monad_event_ring_error_buf[1024];
@@ -120,7 +120,7 @@ int monad_event_ring_init_file(
 
     // Do some basic input validation if they didn't obtain their size object
     // via a call to monad_event_ring_init_size
-    if (!stdc_has_single_bit(ring_size->descriptor_capacity) ||
+    if (!monad_has_single_bit(ring_size->descriptor_capacity) ||
         ring_size->descriptor_capacity <
             (1UL << MONAD_EVENT_MIN_DESCRIPTORS_SHIFT) ||
         ring_size->descriptor_capacity >
@@ -132,7 +132,7 @@ int monad_event_ring_init_file(
             error_name,
             ring_size->descriptor_capacity);
     }
-    if (!stdc_has_single_bit(ring_size->payload_buf_size) ||
+    if (!monad_has_single_bit(ring_size->payload_buf_size) ||
         ring_size->payload_buf_size <
             (1UL << MONAD_EVENT_MIN_PAYLOAD_BUF_SHIFT) ||
         ring_size->payload_buf_size >
@@ -145,7 +145,7 @@ int monad_event_ring_init_file(
             ring_size->payload_buf_size);
     }
     if (ring_size->context_area_size > 0 &&
-        !stdc_has_single_bit(ring_size->context_area_size)) {
+        !monad_has_single_bit(ring_size->context_area_size)) {
         return FORMAT_ERRC(
             EINVAL,
             "event ring file `%s` context area size %lu is invalid",
